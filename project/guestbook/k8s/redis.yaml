@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proj-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: proj-redis
+  template:
+    metadata:
+      labels:
+        app: proj-redis
+    spec:
+      containers:
+        - name: proj-redis
+          image: redis:7-alpine
+          args: ["redis-server",
+            "--requirepass",
+            "$(REDIS_PASSWORD)"]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: proj-guestbook-secret
+                  key: REDIS_PASSWORD
+          ports:
+            - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: proj-redis
+spec:
+  type: ClusterIP
+  selector:
+    app: proj-redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+
